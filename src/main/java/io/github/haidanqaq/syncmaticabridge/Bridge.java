@@ -49,9 +49,10 @@ public final class Bridge {
             if (placement == null || placement.getHash() == null) {
                 return message("status.invalid");
             }
-            boolean added = new UploadQueue(client).add(client.getUser().getProfileId(), server.ip, server.name,
+            String displayName = ServerAddressDisplay.of(server.name, server.ip).name();
+            boolean added = new UploadQueue(client).add(client.getUser().getProfileId(), server.ip, displayName,
                     placement, schematic.getSchematicFile());
-            return message(added ? "status.queued" : "status.duplicate", server.name);
+            return message(added ? "status.queued" : "status.duplicate", displayName);
         } catch (IOException | RuntimeException error) {
             LOG.warn("Could not save a schematic share", error);
             return message("status.save_failed");

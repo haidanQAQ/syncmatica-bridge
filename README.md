@@ -6,7 +6,7 @@ English | [简体中文](README_zh.md)
 
 ## Installation
 
-Download `syncmatica-bridge-26.3-0.1.0.jar` from the [v0.1.0 prerelease](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.1.0) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
+Download `syncmatica-bridge-26.3-0.1.1.jar` from the [v0.1.1 prerelease](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.1.1) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
 
 | Dependency | Version |
 | --- | --- |
@@ -21,7 +21,7 @@ Download `syncmatica-bridge-26.3-0.1.0.jar` from the [v0.1.0 prerelease](https:/
 ## Usage
 
 1. In a singleplayer world, open the Litematica placement list and Shift-click **Share**.
-2. Select a server from your saved Multiplayer list and click **Queue share**. You can quit the game once you see the save confirmation.
+2. Select a server from your saved Multiplayer list and click **Queue share**. The picker shows the first and last two characters of the host and hides the port. You can quit the game once you see the save confirmation.
 3. Using the same game instance and account, join the selected server normally. After the Syncmatica handshake, the mod uploads the queued shares and reports success in chat.
 4. Open **Queued shares** in the upper left of the pause menu to view or remove jobs. You can retry after joining the selected server.
 

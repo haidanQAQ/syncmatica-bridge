@@ -6,7 +6,7 @@ Syncmatica Bridge 是 Minecraft 26.3 的 Fabric 客户端 Mod。你可以在单�
 
 ## 安装
 
-把 [v0.1.0 预发布](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.1.0)中的 `syncmatica-bridge-26.3-0.1.0.jar` 放进客户端实例的 `mods` 目录，保留原有依赖。
+把 [v0.1.1 预发布](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.1.1)中的 `syncmatica-bridge-26.3-0.1.1.jar` 放进客户端实例的 `mods` 目录，保留原有依赖。
 
 | 依赖 | 版本 |
 | --- | --- |
@@ -21,7 +21,7 @@ Syncmatica Bridge 是 Minecraft 26.3 的 Fabric 客户端 Mod。你可以在单�
 ## 使用
 
 1. 在单人存档的 Litematica 放置列表里，按住 Shift 点击「分享」。
-2. 选择多人游戏列表里保存的服务器，再点「加入待上传列表」。看到保存成功的提示后就可以退出游戏。
+2. 选择多人游戏列表里保存的服务器，再点「加入待上传列表」。选择界面只显示主机地址首尾各两位，端口会隐藏。看到保存成功的提示后就可以退出游戏。
 3. 用同一游戏实例和正版账号正常进入目标服务器。Syncmatica 握手完成后自动补传，成功时会在聊天栏提示。
 4. 在暂停菜单左上角打开「待上传原理图」查看或移除任务。进入目标服务器后可以手动重试。
 

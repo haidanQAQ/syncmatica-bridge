@@ -39,7 +39,7 @@ final class BridgeScreen extends Screen {
             saved.load();
             for (int i = 0; i < saved.size(); i++) {
                 ServerData server = saved.get(i);
-                rows.add(new Row(server.name + "  (" + server.ip + ")", server, null));
+                rows.add(new Row(ServerAddressDisplay.of(server.name, server.ip).label(), server, null));
             }
         } else {
             try {
