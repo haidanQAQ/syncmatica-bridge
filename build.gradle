@@ -1,0 +1,54 @@
+plugins {
+    id 'java'
+    id 'net.fabricmc.fabric-loom' version '1.17.12' apply false
+}
+
+def localClasspath = providers.gradleProperty('localMinecraftClasspath')
+if (!localClasspath.isPresent()) {
+    apply plugin: 'net.fabricmc.fabric-loom'
+}
+
+group = 'io.github.haidanqaq'
+version = '0.1.0'
+base.archivesName = 'syncmatica-bridge-26.3'
+
+repositories {
+    mavenCentral()
+    maven { url = 'https://maven.fabricmc.net/' }
+}
+
+dependencies {
+    if (localClasspath.isPresent()) {
+        compileOnly files(file(localClasspath.get()).readLines('UTF-8').findAll { !it.isBlank() })
+    } else {
+        minecraft 'com.mojang:minecraft:26.3'
+        implementation 'net.fabricmc:fabric-loader:0.20.1'
+        implementation 'net.fabricmc:fabric-api:fabric-api:0.166.2+26.3'
+    }
+    implementation files(
+        'local-mods/syncmatica-fabric-26.3-0.3.20.jar',
+        'local-mods/litematica-fabric-26.3-0.29.1.jar',
+        'local-mods/malilib-fabric-26.3-0.30.2.jar'
+    )
+}
+
+java {
+    toolchain.languageVersion = JavaLanguageVersion.of(25)
+    withSourcesJar()
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+    options.release = 25
+}
+
+processResources {
+    inputs.property 'version', project.version
+    filesMatching('fabric.mod.json') {
+        expand version: project.version
+    }
+}
+
+jar {
+    from('LICENSE')
+}

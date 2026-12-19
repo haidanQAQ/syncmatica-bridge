@@ -1,0 +1,19 @@
+{
+  "schemaVersion": 1,
+  "id": "syncmatica_bridge",
+  "version": "${version}",
+  "name": "Syncmatica Bridge",
+  "description": "Queue schematic shares in singleplayer and send them on the next normal server join.",
+  "license": "CC0-1.0",
+  "environment": "client",
+  "mixins": ["syncmatica_bridge.mixins.json"],
+  "depends": {
+    "minecraft": "26.3",
+    "java": ">=25",
+    "fabricloader": ">=0.20.1",
+    "fabric-api": "*",
+    "syncmatica": "0.3.20",
+    "litematica": "0.29.1",
+    "malilib": "0.30.2"
+  }
+}
