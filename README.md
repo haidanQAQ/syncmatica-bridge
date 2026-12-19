@@ -1,48 +1,50 @@
 # Syncmatica Bridge
 
-Syncmatica Bridge 是 Minecraft 26.3 的 Fabric 客户端 Mod。你可以在单人镜像存档里排队分享原理图，之后照常加入家里的服务器时，Mod 会通过 Syncmatica 补传。服务端继续使用已有的 Syncmatica。
+A client-side Fabric mod for Minecraft 26.3. Queue schematic shares in a singleplayer world and send them automatically through Syncmatica when you next join the selected server.
 
-## 安装
+English | [简体中文](README_zh.md)
 
-把 Release 中的 `syncmatica-bridge-26.3-0.1.0.jar` 放进客户端实例的 `mods` 目录，保留原有依赖。
+## Installation
 
-| 依赖 | 版本 |
+Download `syncmatica-bridge-26.3-0.1.0.jar` from the [v0.1.0 prerelease](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.1.0) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
+
+| Dependency | Version |
 | --- | --- |
 | Minecraft Java Edition | 26.3 |
 | Java | 25 |
 | Fabric Loader | 0.20.1 |
-| Fabric API | 0.166.2+26.3（构建和验证版本） |
+| Fabric API | 0.166.2+26.3 (build and verification version) |
 | Syncmatica | 0.3.20 |
 | Litematica | 0.29.1 |
 | MaLiLib | 0.30.2 |
 
-## 使用
+## Usage
 
-1. 在单人存档的 Litematica 放置列表里，按住 Shift 点击「分享」。
-2. 选择多人游戏列表里保存的服务器，再点「加入待上传列表」。看到保存成功的提示后就可以退出游戏。
-3. 用同一游戏实例和正版账号正常进入目标服务器。Syncmatica 握手完成后自动补传，成功时会在聊天栏提示。
-4. 在暂停菜单左上角打开「待上传原理图」查看或移除任务。进入目标服务器后可以手动重试。
+1. In a singleplayer world, open the Litematica placement list and Shift-click **Share**.
+2. Select a server from your saved Multiplayer list and click **Queue share**. You can quit the game once you see the save confirmation.
+3. Using the same game instance and account, join the selected server normally. After the Syncmatica handshake, the mod uploads the queued shares and reports success in chat.
+4. Open **Queued shares** in the upper left of the pause menu to view or remove jobs. You can retry after joining the selected server.
 
-任务独立保存在游戏实例的 `syncmatica-bridge/pending` 下。入队时复制原理图，并保存其名称、维度、坐标、旋转、镜像和 Syncmatica 支持的子区域修改。更换或覆盖存档时，只要该队列目录仍在，任务就会保留。请使用你入队时选定的服务器地址登录。直接连接时，域名和 IP 即使指向同一服务器，也会按不同地址匹配。
+The queue lives in `syncmatica-bridge/pending` inside the game instance. Each job stores a copy of the schematic and its placement, including dimension, position, rotation, mirror settings, and subregion changes supported by Syncmatica. The queue survives game restarts and world replacements as long as this directory remains in place. Join using the server address you selected when queuing the share. A hostname and an IP address are matched separately.
 
-上传中断会在后续连接时重试。服务端已经登记同一放置时，Bridge 会在同步列表后核对放置 UUID 和原理图哈希，再完成该任务。文件传输从头重试，遵循 Syncmatica 原有权限和限额。多人游戏内的普通 Shift 分享仍走 Syncmatica 原来的流程。
+Interrupted uploads retry from the beginning on a later join, subject to Syncmatica's existing permissions and quotas. If the server already registered the placement, Bridge checks its UUID and schematic checksum against the synced list before clearing the job. Shift-clicking **Share** in multiplayer still uses Syncmatica's usual flow.
 
-## 游戏内验收
+## In-game verification
 
-- 单人加入队列，完全退出游戏，再启动并打开队列。确认记录仍在。
-- 先进无关服务器，检查任务保留。再正常进目标服务器，检查同步列表里的维度、坐标、朝向和子区域调整。
-- 等到成功提示后重连，检查没有新增重复放置。用同一原理图在另外一个坐标创建放置，确认两处都能入队。
-- 试一次上传中断再重连。确认未完成任务仍在，并能补传。
-- 在多人服务器里手动 Shift 点击分享，确认仍可直接分享。
+- Queue a share in singleplayer, quit Minecraft, then restart and check that the job appears in **Queued shares**.
+- Join a different server and confirm the job remains queued. Join the selected server and verify the synced placement's dimension, coordinates, orientation, and subregion changes.
+- After the success message, reconnect and check for duplicates. Place the same schematic at another position and confirm both placements can be queued.
+- Interrupt a transfer and reconnect. Check that the job remains available and can finish on retry.
+- Shift-click **Share** in multiplayer and confirm that direct sharing still works.
 
-## 从源码构建
+## Build from source
 
-使用 Java 25。把以下依赖放进仓库的 `local-mods` 目录。这个目录由 Git 忽略。
+Use Java 25. Put these dependencies in the Git-ignored `local-mods` directory.
 
 - `syncmatica-fabric-26.3-0.3.20.jar`
 - `litematica-fabric-26.3-0.29.1.jar`
 - `malilib-fabric-26.3-0.30.2.jar`
 
-Windows 下运行 `gradlew.bat build`，产物在 `build/libs`。如果已有 26.3 的本地编译依赖，也可以为 `-PlocalMinecraftClasspath=路径` 提供 UTF-8 的类路径清单，每行填写一个 Jar 的路径。清单应包含名称未混淆的 26.3 Minecraft Jar、Fabric Loader、Mixin 和 Minecraft 的编译依赖。
+Run `./gradlew build` on Linux or macOS, or `gradlew.bat build` on Windows. Find the JAR in `build/libs`. To build against local Minecraft dependencies, pass `-PlocalMinecraftClasspath=path` with a UTF-8 file containing one JAR path per line. Include the unobfuscated Minecraft 26.3 JAR, Fabric Loader, Mixin, and the Minecraft libraries needed for compilation.
 
-[Syncmatica 26.3-0.3.20 上游](https://github.com/sakura-ryoko/syncmatica/tree/26.3-0.3.20) · [CC0-1.0](LICENSE)
+[Upstream Syncmatica 26.3-0.3.20](https://github.com/sakura-ryoko/syncmatica/tree/26.3-0.3.20) · [CC0-1.0](LICENSE)
