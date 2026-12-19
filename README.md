@@ -6,7 +6,7 @@ English | [简体中文](README_zh.md)
 
 ## Installation
 
-Download `syncmatica-bridge-26.3-0.2.0.jar` from the [v0.2.0 prerelease](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.2.0) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
+Download `syncmatica-bridge-26.3-0.2.0.jar` from the [v0.2.0 release](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.2.0) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
 
 | Dependency | Version |
 | --- | --- |

@@ -6,7 +6,7 @@ Syncmatica Bridge 是 Minecraft 26.3 的 Fabric 客户端 Mod。单人和多人�
 
 ## 安装
 
-把 [v0.2.0 预发布](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.2.0)中的 `syncmatica-bridge-26.3-0.2.0.jar` 放进客户端实例的 `mods` 目录，保留原有依赖。
+把 [v0.2.0 正式版](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.2.0)中的 `syncmatica-bridge-26.3-0.2.0.jar` 放进客户端实例的 `mods` 目录，保留原有依赖。
 
 | 依赖 | 版本 |
 | --- | --- |
