@@ -9,7 +9,7 @@ if (!localClasspath.isPresent()) {
 }
 
 group = 'io.github.haidanqaq'
-version = '0.1.1'
+version = '0.2.0'
 base.archivesName = 'syncmatica-bridge-26.3'
 
 repositories {

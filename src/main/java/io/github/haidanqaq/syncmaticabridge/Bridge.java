@@ -4,19 +4,25 @@ import ch.endte.syncmatica.Feature;
 import ch.endte.syncmatica.Syncmatica;
 import ch.endte.syncmatica.communication.ClientCommunicationManager;
 import ch.endte.syncmatica.data.ServerPlacement;
+import ch.endte.syncmatica.extended_core.PlayerIdentifier;
 import ch.endte.syncmatica.litematica.LitematicManager;
+import ch.endte.syncmatica.litematica.schematic.FileType;
+import ch.endte.syncmatica.util.SyncmaticaUtil;
 import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.multiplayer.ClientPacketListener;
 import net.minecraft.client.multiplayer.ServerData;
+import net.minecraft.client.multiplayer.resolver.ServerAddress;
 import net.minecraft.network.chat.Component;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import java.io.IOException;
+import java.nio.file.Path;
 import java.time.Duration;
 import java.util.ArrayDeque;
 import java.util.Deque;
+import java.util.UUID;
 
 public final class Bridge {
     static final Logger LOG = LoggerFactory.getLogger("Syncmatica Bridge");
@@ -40,22 +46,70 @@ public final class Bridge {
         client.gui.setScreen(new BridgeScreen(client.gui.screen(), schematic));
     }
 
+    static boolean isCurrentServer(Minecraft client, ServerData server) {
+        ServerData current = client.getCurrentServer();
+        return !client.hasSingleplayerServer() && current != null && server != null
+                && sameServer(current.ip, server.ip);
+    }
+
+    static boolean sameServer(String first, String second) {
+        return first != null && second != null
+                && ServerAddress.isValidAddress(first) && ServerAddress.isValidAddress(second)
+                && UploadQueue.addressKey(first).equals(UploadQueue.addressKey(second));
+    }
+
     static Component enqueue(Minecraft client, SchematicPlacement schematic, ServerData server) {
         try {
-            if (!client.hasSingleplayerServer() || schematic.getSchematicFile() == null) {
+            Path source = schematic.getSchematicFile();
+            if (client.level == null || source == null || FileType.fromFile(source) != FileType.LITEMATICA_SCHEMATIC) {
                 return message("status.invalid");
             }
-            ServerPlacement placement = LitematicManager.getInstance().syncmaticFromSchematic(schematic);
-            if (placement == null || placement.getHash() == null) {
+            ServerPlacement placement = snapshotPlacement(client, schematic, source);
+            if (placement.getHash() == null) {
                 return message("status.invalid");
             }
             String displayName = ServerAddressDisplay.of(server.name, server.ip).name();
-            boolean added = new UploadQueue(client).add(client.getUser().getProfileId(), server.ip, displayName,
-                    placement, schematic.getSchematicFile());
-            return message(added ? "status.queued" : "status.duplicate", displayName);
+            var submission = new UploadQueue(client).add(client.getUser().getProfileId(), server.ip, displayName,
+                    placement, source);
+            if (isCurrentServer(client, server)) {
+                if (INSTANCE.connection == client.getConnection()) {
+                    INSTANCE.prioritize(submission.job());
+                }
+                return message("status.current", displayName);
+            }
+            return message(submission.added() ? "status.queued" : "status.duplicate", displayName);
         } catch (IOException | RuntimeException error) {
             LOG.warn("Could not save a schematic share", error);
             return message("status.save_failed");
+        }
+    }
+
+    private static ServerPlacement snapshotPlacement(Minecraft client, SchematicPlacement schematic, Path source) {
+        // Capture the placement even on a server where Syncmatica has no active context.
+        var placement = new ServerPlacement(UUID.randomUUID(), source, schematic.getName(),
+                PlayerIdentifier.MISSING_PLAYER);
+        placement.move(client.level.dimension().identifier().toString(), schematic.getOrigin(),
+                schematic.getRotation(), schematic.getMirror());
+        var manager = LitematicManager.getInstance();
+        var defaultPositions = schematic.getSchematic().getAreaPositions();
+        for (var subRegion : schematic.getAllSubRegionsPlacements()) {
+            if (manager.isSubregionModified(subRegion, defaultPositions.get(subRegion.getName()))) {
+                placement.getSubRegionData().modify(subRegion.getName(), subRegion.getPos(),
+                        subRegion.getRotation(), subRegion.getMirror());
+            }
+        }
+        var info = SyncmaticaUtil.litematicPeek(source);
+        if (info != null && info.getRight() != null) {
+            var schema = info.getRight();
+            placement.setVersion(schema.litematicVersion(), schema.minecraftDataVersion());
+        }
+        return placement;
+    }
+
+    private void prioritize(UploadQueue.Job job) {
+        if (!isUploading(job)) {
+            pending.removeIf(item -> item.id().equals(job.id()));
+            pending.addFirst(job);
         }
     }
 
@@ -145,6 +199,10 @@ public final class Bridge {
                 }
                 return;
             }
+            var owner = context.getPlayerIdentifierProvider().createOrGet(
+                    client.getUser().getProfileId(), client.getUser().getName());
+            placement.setOwner(owner);
+            placement.setLastModifiedBy(owner);
             if (placement.getSubRegionData().isModified()
                     && !manager.getServer().getFeatureSet().hasFeature(Feature.CORE_EX)) {
                 fail(client, job, "features");

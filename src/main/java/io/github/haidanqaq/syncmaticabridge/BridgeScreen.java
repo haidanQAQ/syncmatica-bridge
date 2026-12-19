@@ -22,6 +22,7 @@ final class BridgeScreen extends Screen {
     private int pageSize;
     private int totalPages;
     private Component status;
+    private List<Row> serverRows;
 
     private record Row(String label, ServerData server, UploadQueue.Job job) {}
 
@@ -35,12 +36,10 @@ final class BridgeScreen extends Screen {
     protected void init() {
         rows.clear();
         if (schematic != null) {
-            ServerList saved = new ServerList(minecraft);
-            saved.load();
-            for (int i = 0; i < saved.size(); i++) {
-                ServerData server = saved.get(i);
-                rows.add(new Row(ServerAddressDisplay.of(server.name, server.ip).label(), server, null));
+            if (serverRows == null) {
+                serverRows = loadServers();
             }
+            rows.addAll(serverRows);
         } else {
             try {
                 for (UploadQueue.Job job : new UploadQueue(minecraft).read()) {
@@ -95,7 +94,11 @@ final class BridgeScreen extends Screen {
                 }).bounds(left + control + 4, height - 26, control, 20).build()).active =
                 schematic != null || (selected >= 0 && !Bridge.isUploading(rows.get(selected).job()));
 
-        addRenderableWidget(Button.builder(Bridge.message(schematic == null ? "retry" : "add"), button -> {
+        String action = schematic == null ? "retry" : "add";
+        if (schematic != null && selected >= 0 && Bridge.isCurrentServer(minecraft, rows.get(selected).server())) {
+            action = "send";
+        }
+        addRenderableWidget(Button.builder(Bridge.message(action), button -> {
             if (schematic == null) {
                 Bridge.retry(minecraft);
                 status = Bridge.message("status.retry");
@@ -105,6 +108,29 @@ final class BridgeScreen extends Screen {
             rebuildWidgets();
         }).bounds(left + 2 * (control + 4), height - 26, control, 20).build()).active =
                 schematic == null ? minecraft.getCurrentServer() != null : selected >= 0;
+    }
+
+    private List<Row> loadServers() {
+        ServerList saved = new ServerList(minecraft);
+        saved.load();
+        List<Row> servers = new ArrayList<>();
+        boolean hasCurrent = false;
+        for (int i = 0; i < saved.size(); i++) {
+            ServerData server = saved.get(i);
+            boolean current = Bridge.isCurrentServer(minecraft, server);
+            String label = ServerAddressDisplay.of(server.name, server.ip).label();
+            if (current) {
+                label = Bridge.message("current_server", label).getString();
+                hasCurrent = true;
+            }
+            servers.add(new Row(label, server, null));
+        }
+        ServerData current = minecraft.getCurrentServer();
+        if (!hasCurrent && Bridge.isCurrentServer(minecraft, current)) {
+            String label = ServerAddressDisplay.of(current.name, current.ip).label();
+            servers.addFirst(new Row(Bridge.message("current_server", label).getString(), current, null));
+        }
+        return servers;
     }
 
     private void changePage(int shift) {

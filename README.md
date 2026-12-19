@@ -1,12 +1,12 @@
 # Syncmatica Bridge
 
-A client-side Fabric mod for Minecraft 26.3. Queue schematic shares in a singleplayer world and send them automatically through Syncmatica when you next join the selected server.
+A client-side Fabric mod for Minecraft 26.3. Choose a destination for a Litematica placement from singleplayer or multiplayer. Bridge shares through Syncmatica on the current server or queues the share until you join the destination.
 
 English | [简体中文](README_zh.md)
 
 ## Installation
 
-Download `syncmatica-bridge-26.3-0.1.1.jar` from the [v0.1.1 prerelease](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.1.1) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
+Download `syncmatica-bridge-26.3-0.2.0.jar` from the [v0.2.0 prerelease](https://github.com/haidanQAQ/syncmatica-bridge/releases/tag/v0.2.0) and place it in your client's `mods` folder. The server uses its existing Syncmatica installation.
 
 | Dependency | Version |
 | --- | --- |
@@ -20,14 +20,14 @@ Download `syncmatica-bridge-26.3-0.1.1.jar` from the [v0.1.1 prerelease](https:/
 
 ## Usage
 
-1. In a singleplayer world, open the Litematica placement list and Shift-click **Share**.
-2. Select a server from your saved Multiplayer list and click **Queue share**. The picker shows the first and last two characters of the host and hides the port. You can quit the game once you see the save confirmation.
-3. Using the same game instance and account, join the selected server normally. After the Syncmatica handshake, the mod uploads the queued shares and reports success in chat.
+1. Open the Litematica placement list in singleplayer or multiplayer and Shift-click **Share**.
+2. Select a server. The picker shows the saved Multiplayer list and includes your current server even if you joined it by direct connection. Addresses show only the first and last two characters of the host, with the port hidden.
+3. Click **Share now** for the current server. If you choose a different server or you're in singleplayer, click **Queue share**. Using the same instance and account, join the destination normally to send the queued share. Syncmatica reports success in chat after the server confirms it.
 4. Open **Queued shares** in the upper left of the pause menu to view or remove jobs. You can retry after joining the selected server.
 
 The queue lives in `syncmatica-bridge/pending` inside the game instance. Each job stores a copy of the schematic and its placement, including dimension, position, rotation, mirror settings, and subregion changes supported by Syncmatica. The queue survives game restarts and world replacements as long as this directory remains in place. Join using the server address you selected when queuing the share. A hostname and an IP address are matched separately.
 
-Interrupted uploads retry from the beginning on a later join, subject to Syncmatica's existing permissions and quotas. If the server already registered the placement, Bridge checks its UUID and schematic checksum against the synced list before clearing the job. Shift-clicking **Share** in multiplayer still uses Syncmatica's usual flow.
+Interrupted uploads retry from the beginning on a later join, subject to Syncmatica's existing permissions and quotas. If the server already registered the placement, Bridge checks its UUID and schematic checksum against the synced list before clearing the job. Litematica's **Shared Schematics** main menu entry appears in multiplayer.
 
 ## In-game verification
 
@@ -35,7 +35,8 @@ Interrupted uploads retry from the beginning on a later join, subject to Syncmat
 - Join a different server and confirm the job remains queued. Join the selected server and verify the synced placement's dimension, coordinates, orientation, and subregion changes.
 - After the success message, reconnect and check for duplicates. Place the same schematic at another position and confirm both placements can be queued.
 - Interrupt a transfer and reconnect. Check that the job remains available and can finish on retry.
-- Shift-click **Share** in multiplayer and confirm that direct sharing still works.
+- From server A, choose A and confirm that the share appears without reconnecting. Choose server B for another share and verify it only appears after joining B.
+- Confirm that Litematica's **Shared Schematics** entry is hidden in singleplayer and visible in multiplayer. The placement list's **Share** button should open the picker in both modes.
 
 ## Build from source
 

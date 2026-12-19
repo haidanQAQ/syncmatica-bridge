@@ -30,6 +30,8 @@ final class UploadQueue {
         }
     }
 
+    record Submission(Job job, boolean added) {}
+
     private final Path root;
 
     UploadQueue(Minecraft client) {
@@ -74,7 +76,7 @@ final class UploadQueue {
         return jobs;
     }
 
-    boolean add(UUID account, String address, String name, ServerPlacement placement, Path source)
+    Submission add(UUID account, String address, String name, ServerPlacement placement, Path source)
             throws IOException {
         String target = addressKey(address);
         JsonObject data = placement.toJson();
@@ -84,7 +86,7 @@ final class UploadQueue {
         for (Job job : read()) {
             if (job.account().equals(account) && addressKey(job.address()).equals(target)
                     && identity(job.placement()).equals(identity) && Files.isRegularFile(snapshot(job))) {
-                return false;
+                return new Submission(job, false);
             }
         }
 
@@ -99,7 +101,7 @@ final class UploadQueue {
             Files.move(temp, snapshot(job), StandardCopyOption.ATOMIC_MOVE);
             write(job);
             committed = true;
-            return true;
+            return new Submission(job, true);
         } finally {
             Files.deleteIfExists(temp);
             if (!committed) {
@@ -111,6 +113,9 @@ final class UploadQueue {
     private static JsonObject identity(JsonObject data) {
         JsonObject result = data.deepCopy();
         result.remove("id");
+        // The queue already scopes jobs by account. Syncmatica assigns the owner at upload.
+        result.remove("owner");
+        result.remove("lastModifiedBy");
         return result;
     }
 

@@ -6,7 +6,6 @@ import fi.dy.masa.litematica.schematic.placement.SchematicPlacement;
 import fi.dy.masa.malilib.gui.GuiBase;
 import fi.dy.masa.malilib.gui.button.ButtonBase;
 import io.github.haidanqaq.syncmaticabridge.Bridge;
-import net.minecraft.client.Minecraft;
 import org.spongepowered.asm.mixin.Final;
 import org.spongepowered.asm.mixin.Mixin;
 import org.spongepowered.asm.mixin.Shadow;
@@ -20,7 +19,7 @@ abstract class ShareListenerMixin {
 
     @Inject(method = "actionPerformedWithButton", at = @At("HEAD"), cancellable = true)
     private void bridgeChooseServer(ButtonBase button, int mouseButton, CallbackInfo callback) {
-        if (Minecraft.getInstance().hasSingleplayerServer() && GuiBase.isShiftDown()) {
+        if (GuiBase.isShiftDown()) {
             callback.cancel();
             if (!LitematicManager.getInstance().isSyncmatic(schematicPlacement)) {
                 Bridge.selectServer(schematicPlacement);

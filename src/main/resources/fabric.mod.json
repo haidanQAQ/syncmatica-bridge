@@ -3,7 +3,7 @@
   "id": "syncmatica_bridge",
   "version": "${version}",
   "name": "Syncmatica Bridge",
-  "description": "Queue schematic shares in singleplayer and send them on the next normal server join.",
+  "description": "Choose where to share Litematica placements and send them through Syncmatica now or on your next join.",
   "license": "CC0-1.0",
   "environment": "client",
   "mixins": ["syncmatica_bridge.mixins.json"],
